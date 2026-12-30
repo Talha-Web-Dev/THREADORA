@@ -1,11 +1,10 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 import CategoryCard from "../../components/products/CategoryCard";
 import ProductGrid from "../../components/products/ProductGrid";
-
-// Temporary homepage product data.
-// We will replace this with PostgreSQL API data later.
+import { fetchProducts } from "../../services/productService";
 
 const categories = [
   {
@@ -28,42 +27,28 @@ const categories = [
   },
 ];
 
-const products = [
-  {
-    id: 1,
-    name: "Classic Tailored Blazer",
-    category: "MEN",
-    price: 8490,
-    label: "NEW ARRIVAL",
-    image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=800",
-  },
-  {
-    id: 2,
-    name: "Minimal Everyday Outfit",
-    category: "WOMEN",
-    price: 6290,
-    label: "BESTSELLER",
-    image: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=800",
-  },
-  {
-    id: 3,
-    name: "Modern Casual Shirt",
-    category: "MEN",
-    price: 3990,
-    label: "",
-    image: "https://images.unsplash.com/photo-1603252110481-7ba873bf42ab?w=800",
-  },
-  {
-    id: 4,
-    name: "Essential Summer Dress",
-    category: "WOMEN",
-    price: 5490,
-    label: "NEW",
-    image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=800",
-  },
-];
-
 const Home = () => {
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetchProducts({ sort: "featured" })
+      .then((data) => {
+        if (!cancelled) {
+          const featured = data.filter((product) => product.is_featured);
+          setProducts((featured.length ? featured : data).slice(0, 4));
+        }
+      })
+      .catch((error) => {
+        console.error("Homepage product loading error:", error);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <div className="overflow-hidden">
       {/* HERO SECTION */}
@@ -181,7 +166,13 @@ const Home = () => {
             </Link>
           </div>
 
-          <ProductGrid products={products} />
+          {products.length > 0 ? (
+            <ProductGrid products={products} />
+          ) : (
+            <p className="py-10 text-center text-sm text-threadora-stone">
+              Products are unavailable right now. Please visit the shop shortly.
+            </p>
+          )}
         </div>
       </section>
 

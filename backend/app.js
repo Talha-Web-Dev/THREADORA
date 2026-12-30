@@ -10,10 +10,15 @@ import adminRoutes from "./routes/adminRoutes.js";
 
 const app = express();
 
-// CORS configuration
+// Allow one or more deployed frontend origins (comma separated).
+const clientOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: clientOrigins,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
